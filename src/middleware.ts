@@ -3,7 +3,7 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const isLogin = pathname === "/admin/login" || pathname === "/api/admin/login" || pathname === "/api/admin/logout";
+  const isLogin = pathname === "/admin/login" || pathname === "/api/admin/login" || pathname === "/api/admin/logout" || pathname === "/admin/setup" || pathname === "/api/admin/setup";
   if (isLogin) return NextResponse.next();
 
   const session = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Sign in" };
+export const dynamic = "force-dynamic";
 
 export default function LoginPage() {
   const devHint = process.env.NODE_ENV !== "production" && !process.env.ADMIN_PASSWORD_HASH;
@@ -24,6 +25,7 @@ export default function LoginPage() {
           <h1 className="text-[28px] font-bold tracking-tight">Sign in</h1>
           <p className="mt-1.5 mb-8 text-sm text-ink-2">Authorised clinic staff only.</p>
           <Suspense><LoginForm /></Suspense>
+          {!process.env.ADMIN_PASSWORD_HASH && process.env.NODE_ENV === "production" && <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">The admin password hasn’t been set yet. <a href="/admin/setup" className="font-semibold underline">Set it up now</a>.</p>}
           {devHint && <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">Development mode: sign in with <strong>admin@example.com</strong> / <strong>admin123</strong>. Set ADMIN_EMAIL and ADMIN_PASSWORD_HASH before deploying.</p>}
         </div>
       </div>
