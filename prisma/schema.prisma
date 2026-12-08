@@ -1,0 +1,69 @@
+// Ibn Sina Pro Care Clinic – PostgreSQL schema
+// 1. set DATABASE_URL   2. npm run db:generate   3. npm run db:push
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppointmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RESCHEDULED
+  CANCELLED
+}
+
+model Appointment {
+  id          String             @id @default(uuid())
+  reference   String             @unique
+  patientName String
+  phone       String
+  email       String?
+  department  String             // department slug
+  doctor      String?            // doctor slug
+  date        String             // YYYY-MM-DD, clinic local time
+  time        String             // HH:MM
+  message     String?
+  status      AppointmentStatus  @default(PENDING)
+  reason      String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  events      AppointmentEvent[]
+
+  @@index([date, time])
+  @@index([status])
+}
+
+model AppointmentEvent {
+  id            String             @id @default(uuid())
+  appointmentId String
+  appointment   Appointment        @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  at            DateTime           @default(now())
+  type          String
+  note          String?
+  status        AppointmentStatus?
+
+  @@index([appointmentId])
+}
+
+/// Key–value JSON settings: appointmentSettings, whatsapp, content, doctorOverrides, departmentOverrides
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// For multi-user admin in a later phase (today a single admin is configured via environment variables).
+model AdminUser {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+}
